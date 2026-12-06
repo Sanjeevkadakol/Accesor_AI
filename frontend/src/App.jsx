@@ -15,7 +15,11 @@ import {
   XCircle,
 } from "lucide-react";
 
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== "undefined" && window.location.hostname !== "localhost"
+    ? "https://accesor-ai-o6de.onrender.com"
+    : "");
 
 const IMPACT_STYLES = {
   critical: "bg-white text-black border-white font-semibold",

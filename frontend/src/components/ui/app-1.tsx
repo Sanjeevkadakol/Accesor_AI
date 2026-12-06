@@ -9,6 +9,12 @@ import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartToo
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/app-1-utils/sidebar";
 import { App1Sidebar } from "@/components/ui/app-1-utils/app-1-sidebar";
 
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== "undefined" && window.location.hostname !== "localhost"
+    ? "https://accesor-ai-o6de.onrender.com"
+    : "");
+
 const CHART_CONFIG = {
   total: { label: "Violations Found", color: "#a1a1aa" },
   fixed: { label: "Violations Fixed", color: "#ffffff" },
@@ -104,7 +110,7 @@ export function App1({
                       <div className="flex items-center gap-2 shrink-0">
                         {s.status === "completed" && (
                           <a
-                            href={`/api/scans/${s.id}/report.pdf`}
+                            href={`${API_BASE}/api/scans/${s.id}/report.pdf`}
                             onClick={(e) => e.stopPropagation()}
                             className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-800"
                           >
