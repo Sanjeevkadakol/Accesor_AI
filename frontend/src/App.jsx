@@ -91,7 +91,8 @@ export default function App() {
       await fetchScanDetail(res.data.id);
       await fetchScans();
     } catch (err) {
-      alert(err.response?.data?.detail || "Failed to start scan");
+      const msg = err.response?.data?.detail || `${err.message} (API: ${API_BASE || "same-origin"})`;
+      alert(`Failed to start scan: ${msg}`);
     } finally {
       setSubmitting(false);
     }
