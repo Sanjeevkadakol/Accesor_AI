@@ -1,12 +1,10 @@
-FROM python:3.12-slim
+FROM mcr.microsoft.com/playwright/python:v1.49.1-noble
 
 WORKDIR /app
 
-# Install system dependencies + Node.js (for Lighthouse)
+# Install Node.js (for Lighthouse) and PostgreSQL dev headers
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
-    gnupg \
-    build-essential \
     libpq-dev \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
@@ -15,9 +13,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-
-# Install Playwright Chromium and OS dependencies
-RUN playwright install chromium --with-deps
 
 COPY . .
 
