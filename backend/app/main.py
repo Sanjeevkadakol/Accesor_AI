@@ -1,3 +1,4 @@
+import httpx
 from pathlib import Path
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -36,8 +37,26 @@ def health():
 
 @app.post("/api/scans", response_model=ScanOut)
 def create_scan(payload: ScanCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    target_url = str(payload.url)
+    try:
+        resp = httpx.head(target_url, timeout=8.0, follow_redirects=True)
+        if resp.status_code >= 400:
+            resp = httpx.get(target_url, timeout=8.0, follow_redirects=True)
+        if resp.status_code >= 400:
+            raise HTTPException(
+                status_code=400,
+                detail=f"URL returned HTTP {resp.status_code} and cannot be scanned.",
+            )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"URL is unreachable or invalid: {exc}",
+        )
+
     scan = Scan(
-        url=str(payload.url),
+        url=target_url,
         max_pages=min(max(payload.max_pages, 1), settings.MAX_CRAWL_PAGES),
         status="pending",
     )
