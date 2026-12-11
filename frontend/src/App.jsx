@@ -300,7 +300,12 @@ export default function App() {
               )}
 
               {/* Violations + Monaco Diff */}
-              {currentPage && (
+              {currentPage && currentPage.violations?.length === 0 ? (
+                <div className="p-4 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>This URL is accessible — no WCAG 2.2 violations found.</span>
+                </div>
+              ) : currentPage ? (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {["all", "critical", "serious", "verified", "failed"].map((f) => (
@@ -459,7 +464,7 @@ export default function App() {
                       Original vs. Improved Preview
                     </div>
                     <div className="flex items-center gap-2">
-                      {previewMode === "iframe" && (
+                      {previewMode === "iframe" && currentPage.violations?.length > 0 && (
                         <button
                           onClick={() => setHighlightFixes((h) => !h)}
                           className={`px-2.5 py-1 rounded text-xs border ${
