@@ -22,10 +22,10 @@ const API_BASE =
     : "");
 
 const IMPACT_STYLES = {
-  critical: "bg-white text-black border-white font-semibold",
-  serious: "bg-zinc-800 text-white border-zinc-500",
-  moderate: "bg-zinc-900 text-zinc-200 border-zinc-700",
-  minor: "bg-black text-zinc-400 border-zinc-800",
+  critical: "bg-red-50 text-[#b91c1c] border-red-200 font-semibold",
+  serious: "bg-amber-50 text-amber-800 border-amber-200",
+  moderate: "bg-[#f4f4f5] text-[#52525b] border-[#e5e7eb]",
+  minor: "bg-white text-[#71717a] border-[#e5e7eb]",
 };
 
 export default function App() {
@@ -162,22 +162,22 @@ export default function App() {
   const scanContent = (
     <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Sidebar: URL Form + Scan History */}
-        <aside className="lg:col-span-3 border-r border-zinc-800 p-4 space-y-6 bg-zinc-950">
+        <aside className="lg:col-span-3 border-r border-[#e5e7eb] p-4 space-y-6 bg-white">
           <form onSubmit={handleStartScan} className="space-y-3">
-            <label className="block text-xs font-medium text-zinc-300">Target Website URL</label>
-            <div className="flex items-center gap-2 bg-black border border-zinc-700 rounded-md px-3 py-2">
-              <Globe className="w-4 h-4 text-zinc-400 shrink-0" />
+            <label className="block text-xs font-medium text-[#18181b]">Target Website URL</label>
+            <div className="flex items-center gap-2 bg-white border border-[#e5e7eb] focus-within:border-[#059669] rounded-xl px-3 py-2">
+              <Globe className="w-4 h-4 text-[#71717a] shrink-0" />
               <input
                 type="url"
                 required
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://example.com"
-                className="bg-transparent text-sm w-full focus:outline-none text-white"
+                className="bg-transparent text-sm w-full focus:outline-none text-[#18181b] placeholder:text-[#a1a1aa]"
               />
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#52525b]">
               <label className="flex items-center gap-2">
                 Max pages:
                 <input
@@ -186,7 +186,7 @@ export default function App() {
                   max={10}
                   value={maxPages}
                   onChange={(e) => setMaxPages(e.target.value)}
-                  className="w-14 bg-black border border-zinc-700 rounded px-2 py-1 text-white"
+                  className="w-14 bg-white border border-[#e5e7eb] rounded-lg px-2 py-1 text-[#18181b]"
                 />
               </label>
               <label className="flex items-center gap-1.5 cursor-pointer">
@@ -194,7 +194,7 @@ export default function App() {
                   type="checkbox"
                   checked={runLighthouse}
                   onChange={(e) => setRunLighthouse(e.target.checked)}
-                  className="accent-white"
+                  className="accent-[#059669]"
                 />
                 Lighthouse
               </label>
@@ -203,7 +203,7 @@ export default function App() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2 px-4 rounded-md bg-white hover:bg-zinc-200 text-black disabled:opacity-50 text-sm font-medium flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white disabled:opacity-50 text-sm font-semibold flex items-center justify-center gap-2 transition"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Scan &amp; Auto-Fix
@@ -211,10 +211,10 @@ export default function App() {
           </form>
 
           {activeScan?.status === "completed" && (
-            <div className="space-y-2 pt-2 border-t border-zinc-800">
+            <div className="space-y-2 pt-2 border-t border-[#e5e7eb]">
               <a
                 href={`${API_BASE}/api/scans/${activeScan.id}/report.pdf`}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-white hover:bg-zinc-200 text-black text-xs font-medium"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#18181b] hover:bg-[#3f3f46] text-white text-xs font-semibold"
               >
                 <FileText className="w-3.5 h-3.5" />
                 Download PDF Report
@@ -222,7 +222,7 @@ export default function App() {
               {currentPage && (
                 <a
                   href={`${API_BASE}/api/pages/${currentPage.id}/download`}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-xs font-medium border border-zinc-700 text-white"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#f4f4f5] text-xs font-semibold border border-[#e5e7eb] text-[#18181b]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download Patched HTML
@@ -249,28 +249,28 @@ export default function App() {
             <>
               {/* Status & Metrics */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-4 rounded-lg bg-zinc-950 border border-zinc-800">
-                  <div className="text-xs text-zinc-400">Status</div>
-                  <div className="text-lg font-semibold capitalize mt-1 flex items-center gap-2">
+                <div className="p-4 rounded-xl bg-white border border-[#e5e7eb]">
+                  <div className="text-xs text-[#71717a]">Status</div>
+                  <div className="text-lg font-semibold capitalize mt-1 flex items-center gap-2 text-[#18181b]">
                     {!["completed", "failed"].includes(activeScan.status) && (
-                      <Loader2 className="w-4 h-4 animate-spin text-white" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[#059669]" />
                     )}
                     {activeScan.status}
                   </div>
                 </div>
-                <div className="p-4 rounded-lg bg-zinc-950 border border-zinc-800">
-                  <div className="text-xs text-zinc-400">Pages Scanned</div>
-                  <div className="text-lg font-semibold mt-1">{activeScan.total_pages}</div>
+                <div className="p-4 rounded-xl bg-white border border-[#e5e7eb]">
+                  <div className="text-xs text-[#71717a]">Pages Scanned</div>
+                  <div className="text-lg font-semibold mt-1 text-[#18181b]">{activeScan.total_pages}</div>
                 </div>
-                <div className="p-4 rounded-lg bg-zinc-950 border border-zinc-800">
-                  <div className="text-xs text-zinc-400">Violations Fixed</div>
-                  <div className="text-lg font-semibold mt-1">
+                <div className="p-4 rounded-xl bg-white border border-[#e5e7eb]">
+                  <div className="text-xs text-[#71717a]">Violations Fixed</div>
+                  <div className="text-lg font-semibold mt-1 text-[#18181b]">
                     {activeScan.fixed_violations} / {activeScan.total_violations}
                   </div>
                 </div>
-                <div className="p-4 rounded-lg bg-zinc-950 border border-zinc-800">
-                  <div className="text-xs text-zinc-400">Score (Before → After)</div>
-                  <div className="text-lg font-semibold mt-1 text-white">
+                <div className="p-4 rounded-xl bg-white border border-[#e5e7eb]">
+                  <div className="text-xs text-[#71717a]">Score (Before → After)</div>
+                  <div className="text-lg font-semibold mt-1 text-[#059669]">
                     {activeScan.accessibility_score_before ?? "--"}% →{" "}
                     {activeScan.accessibility_score_after ?? "--"}%
                   </div>

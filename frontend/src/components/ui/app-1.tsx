@@ -16,8 +16,8 @@ const API_BASE =
     : "");
 
 const CHART_CONFIG = {
-  total: { label: "Violations Found", color: "#a1a1aa" },
-  fixed: { label: "Violations Fixed", color: "#ffffff" },
+  total: { label: "Violations Found", color: "#71717a" },
+  fixed: { label: "Violations Fixed", color: "#059669" },
 };
 
 export function App1({
@@ -129,13 +129,13 @@ export function App1({
             </Card>
           ) : (
             <>
-              <Card className="border-zinc-800 bg-zinc-950">
+              <Card className="border-[#e5e7eb] bg-white shadow-sm">
                 <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-1.5">
-                    <CardTitle className="text-xl tracking-tight">
+                    <CardTitle className="text-xl tracking-tight text-[#18181b]">
                       Web Accessor — AI-Powered WCAG 2.2 Accessibility Checker
                     </CardTitle>
-                    <CardDescription className="max-w-2xl text-sm text-zinc-400">
+                    <CardDescription className="max-w-2xl text-sm text-[#52525b]">
                       Automatically crawl websites with Playwright, detect WCAG 2.2 violations via
                       axe-core &amp; custom heuristics, retrieve guidelines with FAISS RAG, generate
                       HTML/CSS/JS patches using AI, and re-validate fixes in real time.
@@ -143,7 +143,7 @@ export function App1({
                   </div>
                   <button
                     onClick={() => onSelectTab?.("scan")}
-                    className="shrink-0 rounded-md bg-white px-4 py-2 text-sm font-medium text-black hover:bg-zinc-200 transition"
+                    className="shrink-0 rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] transition shadow-sm"
                   >
                     Start New Scan
                   </button>
