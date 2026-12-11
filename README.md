@@ -74,6 +74,9 @@ An end-to-end web accessibility auditing and automated repair platform. Submit a
    ```
 4. Open `http://localhost:5173`.
 
+> [!TIP]
+> **Low on `C:\` drive space on Windows?** In Docker Desktop, go to **Settings → Resources → Advanced → Disk image location**, browse to a folder on `E:\` (e.g. `E:\DockerData`), and click **Apply & restart**.
+
 ### Option B: Local Development (No Docker Required)
 1. Run the one-command setup script:
    - **Windows (PowerShell):**
