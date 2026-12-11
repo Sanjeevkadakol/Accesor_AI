@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useEffect } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { BarChart3, CheckCircle2, FileText, Globe, ShieldAlert } from "lucide-react";
 
@@ -61,9 +62,35 @@ export function App1({
     { label: "Avg Score (After)", value: `${avgScore}%`, hint: "Across completed scans", icon: BarChart3 },
   ];
 
+  useEffect(() => {
+    const sections = ["overview", "scan", "recent"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean) as HTMLElement[];
+
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target?.id) {
+          onSelectTab?.(visible.target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0.05 }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, [onSelectTab]);
+
+  const scrollToSection = (id: string) => {
+    onSelectTab?.(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <SidebarProvider>
-      <App1Sidebar activeTab={activeTab} onSelectTab={onSelectTab} />
+      <App1Sidebar activeTab={activeTab} onSelectTab={scrollToSection} />
       <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background px-4 sm:px-6">
           <SidebarTrigger aria-label="Toggle navigation" />
@@ -76,59 +103,8 @@ export function App1({
           </h1>
         </header>
 
-        <main className="flex flex-1 flex-col gap-6 p-4 sm:p-6">
-          {activeTab === "scan" && scanContent ? (
-            scanContent
-          ) : activeTab === "recent" ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Recent Scans</CardTitle>
-                <CardDescription>Click any scan to inspect violations and patches</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                {scans.length === 0 ? (
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <ShieldAlert className="h-4 w-4" />
-                    No scans recorded yet.
-                  </div>
-                ) : (
-                  scans.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => {
-                        onSelectScan?.(s.id);
-                        onSelectTab?.("scan");
-                      }}
-                      className="flex items-center justify-between gap-4 rounded-md border p-3 text-left hover:bg-accent transition"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{s.url}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {s.total_pages} pages • {s.fixed_violations}/{s.total_violations} fixed • {s.total_violations} issues
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {s.status === "completed" && (
-                          <a
-                            href={`${API_BASE}/api/scans/${s.id}/report.pdf`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-800"
-                          >
-                            <FileText className="h-3 w-3" />
-                            PDF
-                          </a>
-                        )}
-                        <Badge variant={s.status === "completed" ? "default" : "secondary"}>
-                          {s.status}
-                        </Badge>
-                      </div>
-                    </button>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-          ) : (
-            <>
+        <main className="flex flex-1 flex-col gap-12 p-4 sm:p-6">
+          <section id="overview" className="scroll-mt-20 flex flex-col gap-6">
               <Card className="border-[#e5e7eb] bg-white shadow-sm">
                 <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-1.5">
@@ -142,7 +118,7 @@ export function App1({
                     </CardDescription>
                   </div>
                   <button
-                    onClick={() => onSelectTab?.("scan")}
+                    onClick={() => scrollToSection("scan")}
                     className="shrink-0 rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#047857] transition shadow-sm"
                   >
                     Start New Scan
@@ -173,7 +149,7 @@ export function App1({
                 <CardContent>
                   {chartData.length === 0 ? (
                     <div className="flex h-48 items-center justify-center text-sm text-muted-foreground">
-                      No scans yet. Go to the Scan tab to audit a website.
+                      No scans yet. Scroll down to Scan to audit a website.
                     </div>
                   ) : (
                     <ChartContainer config={CHART_CONFIG} className="h-64 w-full">
@@ -196,44 +172,61 @@ export function App1({
                   )}
                 </CardContent>
               </Card>
+          </section>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Recent Audits</CardTitle>
-                  <CardDescription>Click any scan to inspect violations and patches</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3">
-                  {scans.length === 0 ? (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <ShieldAlert className="h-4 w-4" />
-                      No audits recorded yet.
-                    </div>
-                  ) : (
-                    scans.slice(0, 10).map((s) => (
-                      <button
-                        key={s.id}
-                        onClick={() => {
-                          onSelectScan?.(s.id);
-                          onSelectTab?.("scan");
-                        }}
-                        className="flex items-center justify-between gap-4 rounded-md border p-3 text-left hover:bg-accent transition"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-medium">{s.url}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {s.total_pages} pages • {s.fixed_violations}/{s.total_violations} fixed
-                          </div>
+          <section id="scan" className="scroll-mt-20 border-t border-[#e5e7eb] pt-8">
+            {scanContent}
+          </section>
+
+          <section id="recent" className="scroll-mt-20 border-t border-[#e5e7eb] pt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Scans</CardTitle>
+                <CardDescription>Click any scan to inspect violations and patches</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                {scans.length === 0 ? (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <ShieldAlert className="h-4 w-4" />
+                    No scans recorded yet.
+                  </div>
+                ) : (
+                  scans.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => {
+                        onSelectScan?.(s.id);
+                        scrollToSection("scan");
+                      }}
+                      className="flex items-center justify-between gap-4 rounded-md border p-3 text-left hover:bg-accent transition"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium">{s.url}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {s.total_pages} pages • {s.fixed_violations}/{s.total_violations} fixed • {s.total_violations} issues
                         </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {s.status === "completed" && (
+                          <a
+                            href={`${API_BASE}/api/scans/${s.id}/report.pdf`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 rounded border border-[#e5e7eb] bg-[#f4f4f5] px-2.5 py-1 text-xs font-medium text-[#18181b] hover:bg-[#e5e7eb]"
+                          >
+                            <FileText className="h-3 w-3" />
+                            PDF
+                          </a>
+                        )}
                         <Badge variant={s.status === "completed" ? "default" : "secondary"}>
                           {s.status}
                         </Badge>
-                      </button>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
-            </>
-          )}
+                      </div>
+                    </button>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </section>
         </main>
       </SidebarInset>
     </SidebarProvider>
