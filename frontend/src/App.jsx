@@ -228,6 +228,15 @@ export default function App() {
                   Download Patched HTML
                 </a>
               )}
+              <a
+                href={activeScan.url}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#f4f4f5] text-xs font-semibold border border-[#e5e7eb] text-[#059669]"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Head to URL
+              </a>
             </div>
           )}
         </aside>
