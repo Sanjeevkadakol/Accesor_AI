@@ -18,7 +18,7 @@ export function App1Sidebar({
   if (!open) return null;
 
   return (
-    <aside className="hidden w-60 shrink-0 border-r bg-card p-4 md:flex md:flex-col md:gap-2">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r bg-card p-4 md:flex md:flex-col md:gap-2">
       <div className="mb-4 px-2 text-sm font-semibold tracking-tight">Web Accessor</div>
       <nav className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => {
