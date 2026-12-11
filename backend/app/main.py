@@ -38,11 +38,12 @@ def health():
 @app.post("/api/scans", response_model=ScanOut)
 def create_scan(payload: ScanCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     target_url = str(payload.url)
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
     try:
-        resp = httpx.head(target_url, timeout=8.0, follow_redirects=True)
-        if resp.status_code >= 400:
-            resp = httpx.get(target_url, timeout=8.0, follow_redirects=True)
-        if resp.status_code >= 400:
+        resp = httpx.head(target_url, headers=headers, timeout=8.0, follow_redirects=True)
+        if resp.status_code >= 400 and resp.status_code != 403:
+            resp = httpx.get(target_url, headers=headers, timeout=8.0, follow_redirects=True)
+        if resp.status_code >= 400 and resp.status_code != 403:
             raise HTTPException(
                 status_code=400,
                 detail=f"URL returned HTTP {resp.status_code} and cannot be scanned.",
