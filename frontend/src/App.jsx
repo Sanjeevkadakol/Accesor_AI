@@ -453,7 +453,7 @@ export default function App() {
                   </div>
                   </div>
                 </div>
-              )}
+              ) : null}
 
               {/* Hybrid Preview: Original vs Improved */}
               {currentPage && (
